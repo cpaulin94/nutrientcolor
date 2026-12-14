@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Syntax check
+        run: node --check app.js && node --check ocr.js && node --check sw.js
+
+      - name: Manifest is valid JSON
+        run: node -e 'JSON.parse(require("fs").readFileSync("manifest.webmanifest", "utf8"))'
+
+      - name: Unit tests
+        run: node --test
+
+      - name: ESLint
+        run: npx --yes eslint@10 .
+
+      - name: HTML validation
+        run: npx --yes html-validate@11 index.html
